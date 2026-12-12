@@ -40,5 +40,39 @@ export const updateEventSchema = z
     message: 'At least one field must be provided for update'
   });
 
+export const listEventsQuerySchema = z
+  .object({
+    search: z.string().trim().min(1).max(150).optional(),
+    name: z.string().trim().min(1).max(150).optional(),
+    venue: z.string().trim().min(1).max(150).optional(),
+    category: z.string().trim().min(1).max(80).optional(),
+    startDate: z
+      .string()
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid startDate')
+      .optional(),
+    endDate: z
+      .string()
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid endDate')
+      .optional(),
+    minPrice: z.coerce.number().min(0, 'minPrice cannot be negative').optional(),
+    maxPrice: z.coerce.number().min(0, 'maxPrice cannot be negative').optional(),
+    includePast: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .transform((val) => val === true || val === 'true')
+      .optional()
+  })
+  .refine(
+    (q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice,
+    { message: 'minPrice cannot exceed maxPrice', path: ['minPrice'] }
+  )
+  .refine(
+    (q) =>
+      q.startDate === undefined ||
+      q.endDate === undefined ||
+      Date.parse(q.startDate) <= Date.parse(q.endDate),
+    { message: 'startDate cannot be after endDate', path: ['startDate'] }
+  );
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+export type EventFilterInput = z.infer<typeof listEventsQuerySchema>;

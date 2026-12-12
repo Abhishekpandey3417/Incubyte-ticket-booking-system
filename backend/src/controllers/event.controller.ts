@@ -1,9 +1,21 @@
 import type { Request, Response } from 'express';
 import { EventService } from '../services/event.service';
-import type { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import type {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput
+} from '../validators/event.validator';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
+
+  list = async (req: Request, res: Response): Promise<void> => {
+    const events = await this.eventService.listEvents(req.query as unknown as EventFilterInput);
+    res.status(200).json({
+      success: true,
+      data: events
+    });
+  };
 
   create = async (req: Request, res: Response): Promise<void> => {
     const event = await this.eventService.createEvent(req.body as CreateEventInput);

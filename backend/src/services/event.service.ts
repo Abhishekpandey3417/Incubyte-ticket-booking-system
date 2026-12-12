@@ -1,6 +1,10 @@
 import { Prisma, type Event, type PrismaClient } from '@prisma/client';
 import { AppError } from '../errors/AppError';
-import type { CreateEventInput, UpdateEventInput } from '../validators/event.validator';
+import type {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput
+} from '../validators/event.validator';
 
 function normalizeEventCode(code: string): string {
   return code.trim().toUpperCase();
@@ -43,6 +47,61 @@ export class EventService {
         totalSeats: input.totalSeats,
         availableSeats: input.totalSeats
       }
+    });
+  }
+
+  async listEvents(filters: EventFilterInput): Promise<Event[]> {
+    const conditions: Prisma.EventWhereInput[] = [];
+
+    if (!filters.includePast) {
+      conditions.push({ eventDate: { gt: new Date() } });
+    }
+
+    if (filters.search) {
+      const term = filters.search.trim();
+      conditions.push({
+        OR: [
+          { name: { contains: term, mode: 'insensitive' } },
+          { venue: { contains: term, mode: 'insensitive' } },
+          { category: { contains: term, mode: 'insensitive' } },
+          { eventCode: { contains: term, mode: 'insensitive' } }
+        ]
+      });
+    }
+
+    if (filters.name) {
+      conditions.push({ name: { contains: filters.name.trim(), mode: 'insensitive' } });
+    }
+
+    if (filters.venue) {
+      conditions.push({ venue: { contains: filters.venue.trim(), mode: 'insensitive' } });
+    }
+
+    if (filters.category) {
+      conditions.push({ category: { contains: filters.category.trim(), mode: 'insensitive' } });
+    }
+
+    if (filters.startDate || filters.endDate) {
+      const dateFilter: Prisma.DateTimeFilter = {};
+      if (filters.startDate) dateFilter.gte = new Date(filters.startDate);
+      if (filters.endDate) dateFilter.lte = new Date(filters.endDate);
+      conditions.push({ eventDate: dateFilter });
+    }
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const priceFilter: Prisma.DecimalFilter = {};
+      if (filters.minPrice !== undefined) {
+        priceFilter.gte = new Prisma.Decimal(filters.minPrice.toFixed(2));
+      }
+      if (filters.maxPrice !== undefined) {
+        priceFilter.lte = new Prisma.Decimal(filters.maxPrice.toFixed(2));
+      }
+      conditions.push({ ticketPrice: priceFilter });
+    }
+
+    return this.prisma.event.findMany({
+      where: conditions.length > 0 ? { AND: conditions } : undefined,
+      orderBy: { eventDate: 'asc' }
     });
   }
 

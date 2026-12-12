@@ -7,12 +7,18 @@ import { asyncHandler } from '../utils/asyncHandler';
 import {
   createEventSchema,
   eventIdParamSchema,
+  listEventsQuerySchema,
   updateEventSchema
 } from '../validators/event.validator';
 
 export function createEventRouter(controller: EventController): Router {
   const router = Router();
 
+  router.get(
+    '/',
+    validateRequest({ query: listEventsQuerySchema }),
+    asyncHandler(controller.list)
+  );
   router.get('/:id', validateRequest({ params: eventIdParamSchema }), asyncHandler(controller.getById));
 
   router.post(
