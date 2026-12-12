@@ -26,24 +26,34 @@ export type BookingWithEvent = Booking & { event: Event };
 export class BookingService {
   constructor(private readonly prisma: PrismaClient) {}
 
+  private async lockEventForUpdate(
+    tx: Prisma.TransactionClient,
+    eventId: string,
+    notFoundMessage = 'Event not found'
+  ): Promise<LockedEventRow> {
+    // Acquire PostgreSQL row-level lock (FOR UPDATE) to serialize concurrent seat mutations
+    const rows = await tx.$queryRaw<LockedEventRow[]>`
+      SELECT id, "eventDate", "ticketPrice", "totalSeats", "availableSeats"
+      FROM "Event"
+      WHERE id = ${eventId}
+      FOR UPDATE
+    `;
+
+    const event = rows[0];
+    if (!event) {
+      throw new AppError(404, notFoundMessage, 'EVENT_NOT_FOUND');
+    }
+
+    return event;
+  }
+
   async bookTickets(userId: string, eventId: string, tickets: number): Promise<BookingWithEvent> {
     if (!Number.isInteger(tickets) || tickets <= 0) {
       throw new AppError(400, 'Ticket quantity must be a positive integer', 'INVALID_TICKET_QUANTITY');
     }
 
     return this.prisma.$transaction(async (tx) => {
-      // Acquire PostgreSQL row-level lock (FOR UPDATE) to serialize concurrent bookings for this event
-      const rows = await tx.$queryRaw<LockedEventRow[]>`
-        SELECT id, "eventDate", "ticketPrice", "totalSeats", "availableSeats"
-        FROM "Event"
-        WHERE id = ${eventId}
-        FOR UPDATE
-      `;
-
-      const event = rows[0];
-      if (!event) {
-        throw new AppError(404, 'Event not found', 'EVENT_NOT_FOUND');
-      }
+      const event = await this.lockEventForUpdate(tx, eventId);
 
       if (new Date(event.eventDate).getTime() <= Date.now()) {
         throw new AppError(400, 'Cannot book tickets for an event that has already started', 'EVENT_STARTED');
@@ -130,17 +140,7 @@ export class BookingService {
         throw new AppError(409, 'Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
       }
 
-      const eventRows = await tx.$queryRaw<LockedEventRow[]>`
-        SELECT id, "eventDate", "ticketPrice", "totalSeats", "availableSeats"
-        FROM "Event"
-        WHERE id = ${booking.eventId}
-        FOR UPDATE
-      `;
-
-      const event = eventRows[0];
-      if (!event) {
-        throw new AppError(404, 'Associated event not found', 'EVENT_NOT_FOUND');
-      }
+      const event = await this.lockEventForUpdate(tx, booking.eventId, 'Associated event not found');
 
       if (new Date(event.eventDate).getTime() <= Date.now()) {
         throw new AppError(

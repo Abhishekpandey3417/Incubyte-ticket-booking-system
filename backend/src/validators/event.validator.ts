@@ -73,6 +73,14 @@ export const listEventsQuerySchema = z
     { message: 'startDate cannot be after endDate', path: ['startDate'] }
   );
 
+export const addSeatsSchema = z.object({
+  additionalSeats: z.coerce
+    .number({ invalid_type_error: 'additionalSeats must be a number' })
+    .int('additionalSeats must be a positive integer')
+    .positive('additionalSeats must be at least 1')
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type EventFilterInput = z.infer<typeof listEventsQuerySchema>;
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;

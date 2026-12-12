@@ -12,6 +12,9 @@ import { createEventRouter } from './event.routes';
 import { BookingService } from '../services/booking.service';
 import { BookingController } from '../controllers/booking.controller';
 import { createBookingRouter } from './booking.routes';
+import { AdminService } from '../services/admin.service';
+import { AdminController } from '../controllers/admin.controller';
+import { createAdminRouter } from './admin.routes';
 
 export function createApiRouter(prisma: PrismaClient): Router {
   const router = Router();
@@ -27,10 +30,14 @@ export function createApiRouter(prisma: PrismaClient): Router {
   const bookingService = new BookingService(prisma);
   const bookingController = new BookingController(bookingService);
 
+  const adminService = new AdminService(prisma);
+  const adminController = new AdminController(adminService);
+
   const eventService = new EventService(prisma);
   const eventController = new EventController(eventService);
-  router.use('/events', createEventRouter(eventController, bookingController));
+  router.use('/events', createEventRouter(eventController, bookingController, adminController));
   router.use('/bookings', createBookingRouter(bookingController));
+  router.use('/admin', createAdminRouter(adminController));
 
   return router;
 }
