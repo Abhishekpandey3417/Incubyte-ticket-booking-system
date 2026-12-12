@@ -174,6 +174,25 @@ export function createInMemoryPrisma() {
         users.push(created);
         return pickFields(created, select);
       },
+      update: async ({
+        where,
+        data,
+        select
+      }: {
+        where: { id: string };
+        data: Partial<Pick<StoredUser, 'name' | 'role'>>;
+        select?: Record<string, boolean>;
+      }) => {
+        const idx = users.findIndex((u) => u.id === where.id);
+        if (idx === -1) throw makeNotFoundError();
+        const updated: StoredUser = {
+          ...users[idx],
+          ...data,
+          updatedAt: new Date()
+        };
+        users[idx] = updated;
+        return pickFields(updated, select);
+      },
       count: async () => users.length
     },
     event: {
