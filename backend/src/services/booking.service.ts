@@ -1,4 +1,4 @@
-import type { Booking, Event, Prisma, PrismaClient } from '@prisma/client';
+import type { Booking, BookingStatus, Event, Prisma, PrismaClient } from '@prisma/client';
 import { AppError } from '../errors/AppError';
 import { calculateTotalPrice } from '../utils/pricing';
 
@@ -8,6 +8,14 @@ interface LockedEventRow {
   ticketPrice: Prisma.Decimal | string | number;
   totalSeats: number;
   availableSeats: number;
+}
+
+interface LockedBookingRow {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  status: BookingStatus;
 }
 
 export type BookingWithEvent = Booking & { event: Event };
@@ -98,5 +106,67 @@ export class BookingService {
     }
 
     return booking as BookingWithEvent;
+  }
+
+  async cancelBooking(userId: string, bookingId: string): Promise<BookingWithEvent> {
+    return this.prisma.$transaction(async (tx) => {
+      const bookingRows = await tx.$queryRaw<LockedBookingRow[]>`
+        SELECT id, "userId", "eventId", tickets, status
+        FROM "Booking"
+        WHERE id = ${bookingId}
+        FOR UPDATE
+      `;
+
+      const booking = bookingRows[0];
+      if (!booking) {
+        throw new AppError(404, 'Booking not found', 'BOOKING_NOT_FOUND');
+      }
+
+      if (booking.userId !== userId) {
+        throw new AppError(403, 'Only the booking owner can cancel this booking', 'FORBIDDEN');
+      }
+
+      if (booking.status === 'CANCELLED') {
+        throw new AppError(409, 'Booking is already cancelled', 'BOOKING_ALREADY_CANCELLED');
+      }
+
+      const eventRows = await tx.$queryRaw<LockedEventRow[]>`
+        SELECT id, "eventDate", "ticketPrice", "totalSeats", "availableSeats"
+        FROM "Event"
+        WHERE id = ${booking.eventId}
+        FOR UPDATE
+      `;
+
+      const event = eventRows[0];
+      if (!event) {
+        throw new AppError(404, 'Associated event not found', 'EVENT_NOT_FOUND');
+      }
+
+      if (new Date(event.eventDate).getTime() <= Date.now()) {
+        throw new AppError(
+          400,
+          'Cannot cancel a booking after the event has started',
+          'EVENT_STARTED'
+        );
+      }
+
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: {
+          availableSeats: { increment: booking.tickets }
+        }
+      });
+
+      const updatedBooking = await tx.booking.update({
+        where: { id: bookingId },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt: new Date()
+        },
+        include: { event: true }
+      });
+
+      return updatedBooking as BookingWithEvent;
+    });
   }
 }

@@ -43,4 +43,16 @@ export class BookingController {
       data: booking
     });
   };
+
+  cancel = async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw new AppError(401, 'Authentication required', 'UNAUTHORIZED');
+    }
+
+    const cancelled = await this.bookingService.cancelBooking(req.user.id, req.params.id);
+    res.status(200).json({
+      success: true,
+      data: cancelled
+    });
+  };
 }

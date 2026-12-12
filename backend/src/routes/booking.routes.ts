@@ -11,6 +11,11 @@ export function createBookingRouter(controller: BookingController): Router {
   router.use(authenticate);
   router.get('/my', asyncHandler(controller.getMyBookings));
   router.get('/:id', validateRequest({ params: bookingIdParamSchema }), asyncHandler(controller.getById));
+  router.post(
+    '/:id/cancel',
+    validateRequest({ params: bookingIdParamSchema }),
+    asyncHandler(controller.cancel)
+  );
 
   return router;
 }
