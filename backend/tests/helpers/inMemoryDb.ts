@@ -362,11 +362,13 @@ export function createInMemoryPrisma() {
       findMany: async ({
         where,
         include,
-        orderBy
+        orderBy,
+        take
       }: {
         where?: { userId?: string; eventId?: string; status?: BookingStatus };
         include?: { event?: boolean; user?: boolean | { select?: Record<string, boolean> } };
         orderBy?: { bookedAt?: 'asc' | 'desc' };
+        take?: number;
       } = {}) => {
         let list = bookings.filter(
           (b) =>
@@ -376,7 +378,14 @@ export function createInMemoryPrisma() {
         );
         if (orderBy?.bookedAt) {
           const dir = orderBy.bookedAt === 'asc' ? 1 : -1;
-          list = [...list].sort((a, b) => (a.bookedAt.getTime() - b.bookedAt.getTime()) * dir);
+          list = [...list].sort((a, b) => {
+            const diff = a.bookedAt.getTime() - b.bookedAt.getTime();
+            if (diff !== 0) return diff * dir;
+            return (bookings.indexOf(a) - bookings.indexOf(b)) * dir;
+          });
+        }
+        if (typeof take === 'number') {
+          list = list.slice(0, take);
         }
         return list.map((b) => attachBookingIncludes(b, include));
       },
