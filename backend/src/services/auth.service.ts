@@ -1,31 +1,16 @@
-import type { PrismaClient, Role } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 import { AppError } from '../errors/AppError';
 import { hashPassword, verifyPassword } from '../utils/password';
 import { signAccessToken } from '../utils/jwt';
+import { USER_PUBLIC_SELECT, type SafeUser } from '../constants/user.select';
 import type { LoginInput, RegisterInput } from '../validators/auth.validator';
 
-export interface SafeUser {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  createdAt: Date;
-  updatedAt: Date;
-}
+export type { SafeUser };
 
 export interface AuthResult {
   user: SafeUser;
   token: string;
 }
-
-const USER_PUBLIC_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  role: true,
-  createdAt: true,
-  updatedAt: true
-} as const;
 
 /**
  * Handles user registration and credential authentication.
