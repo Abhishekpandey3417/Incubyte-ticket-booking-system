@@ -243,3 +243,6 @@ Screenshots of the live UI are not fabricated in this repository. Once your loca
   - Reviewed architectural decisions phase-by-phase, verified business rules against the assessment PDF, retained control over local PostgreSQL credentials in `.env` (never committing secrets), and maintained the `prompts/` conversation logs alongside conventional commits with `Co-authored-by:` trailers.
 - **Reflection on AI-Assisted Development**:
   - Combining strict Red-Green-Refactor TDD with phase-by-phase human review kept AI-generated code modular, testable, and aligned with requirements—ensuring tests immediately surfaced real defects rather than relying on assumptions.
+ 
+  - ADMIN Email-abhishekpandey06102002@gmail.com
+  - password-Abhishek78@@
