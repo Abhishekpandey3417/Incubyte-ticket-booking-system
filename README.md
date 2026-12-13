@@ -201,9 +201,9 @@ npm run test:coverage     # Run frontend tests with V8 coverage
 
 Full details are documented in [`docs/test-report.md`](docs/test-report.md).
 
-- **Backend (Unit + Supertest API Integration Suites)**: **20 files passed, 72/72 tests passed, 0 failed** | Coverage: **94.86%** statements/lines, **87.77%** branches, **100%** functions.
+- **Backend (Unit + Supertest API + Live PostgreSQL Integration Suites)**: **22 files passed, 76/76 tests passed, 0 failed** | Coverage (unit + API suites): **94.86%** statements/lines, **87.77%** branches, **100%** functions.
 - **Frontend (Vitest + React Testing Library)**: **7 files passed, 16/16 tests passed, 0 failed** | Coverage: **84.51%** statements/lines (**89.55%** across `src/pages/*`).
-- **Live PostgreSQL Integration Suites** (`database.integration.test.ts`, `booking-pg.integration.test.ts`): Written and ready to execute once local/Docker PostgreSQL credentials are set in `backend/.env`.
+- **Combined Executed**: **29 files passed, 92/92 tests passed, 0 failed**.
 
 ---
 

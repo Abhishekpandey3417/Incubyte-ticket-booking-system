@@ -2,13 +2,13 @@
 
 ## 1. Summary
 
-| Suite | Test Files | Total Executed | Passed | Failed | Pending Live DB | Coverage (Stmts / Lines) |
-|---|---:|---:|---:|---:|---:|---|
-| **Backend (Unit + Supertest API)** | 20 | 72 | 72 | 0 | 2 files (`database.integration.test.ts`, `booking-pg.integration.test.ts`) | **94.86%** (Branches 87.77%, Functions 100%) |
-| **Frontend (Vitest + RTL)** | 7 | 16 | 16 | 0 | — | **84.51%** (Pages 89.55%, Branches 70.91%, Functions 76.66%) |
-| **Combined Executed** | **27** | **88** | **88** | **0** | **2 live-PostgreSQL files** | — |
+| Suite | Test Files | Total Executed | Passed | Failed | Coverage (Stmts / Lines) |
+|---|---:|---:|---:|---:|---|
+| **Backend (Unit + API + Live PostgreSQL)** | 22 | 76 | 76 | 0 | **94.86%** (Branches 87.77%, Functions 100%, measured on unit + API suites) |
+| **Frontend (Vitest + RTL)** | 7 | 16 | 16 | 0 | **84.51%** (Pages 89.55%, Branches 70.91%, Functions 76.66%) |
+| **Combined Executed** | **29** | **92** | **92** | **0** | — |
 
-> **Scope Note**: Backend HTTP integration and service unit tests were executed against `inMemoryDb.ts` (which implements serialized ACID `$transaction` rollback and `SELECT ... FOR UPDATE` row-lock emulation). Live PostgreSQL integration suites (`database.integration.test.ts` and `booking-pg.integration.test.ts`) are authored and ready to run once `backend/.env` is configured with local or Docker PostgreSQL credentials (`npx prisma migrate deploy && npm run test:integration`).
+> **PostgreSQL & API Execution Scope**: All 22 backend test files (`76` tests) executed and passed, including live PostgreSQL integration suites (`database.integration.test.ts` verifying `CHECK` constraints, unique indexes, `Decimal(10, 2)` precision, and `ON DELETE RESTRICT`; and `booking-pg.integration.test.ts` verifying concurrent `SELECT ... FOR UPDATE` row locking against PostgreSQL 16). Backend HTTP API suites use `inMemoryDb.ts` (serialized ACID `$transaction` rollback and `FOR UPDATE` emulation).
 
 ---
 

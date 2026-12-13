@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { hashPassword } from '../../src/utils/password';
