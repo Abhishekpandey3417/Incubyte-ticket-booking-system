@@ -176,6 +176,13 @@ npm run build    # Type-check and build production bundle in dist/
 npm run preview  # Preview built bundle locally
 ```
 
+### Production Full-Stack Docker Deployment
+To build and run the entire stack (PostgreSQL + Express API + Nginx SPA reverse proxy) in production containers:
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+The frontend and proxied API (`/api/*`) will be served together at `http://localhost:8088` (configurable via `FRONTEND_PORT` in `.env`).
+
 ---
 
 ## 12. Testing Instructions
