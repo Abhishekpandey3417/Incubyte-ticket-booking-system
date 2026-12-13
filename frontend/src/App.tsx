@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/common/Navbar';
+import { Footer } from './components/common/Footer';
 import { AdminRoute, ProtectedRoute } from './components/common/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -40,6 +41,7 @@ export const AppRoutes: React.FC = () => (
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
+    <Footer />
   </div>
 );
 

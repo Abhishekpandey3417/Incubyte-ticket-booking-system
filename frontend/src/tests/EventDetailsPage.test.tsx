@@ -98,7 +98,7 @@ describe('EventDetailsPage & Ticket Booking', () => {
     await user.clear(qtyInput);
     await user.type(qtyInput, '3');
 
-    expect(screen.getByText('$60.00')).toBeInTheDocument();
+    expect(screen.getByTestId('booking-total')).toHaveTextContent('$60.00');
     await user.click(screen.getByRole('button', { name: /Book Tickets Now/i }));
 
     await waitFor(() => {

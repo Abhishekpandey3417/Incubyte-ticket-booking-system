@@ -67,26 +67,38 @@ export const UserDashboardPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase text-slate-500">
-            <CalendarCheck className="h-4 w-4 text-indigo-600" />
-            Active Bookings
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shrink-0">
+            <CalendarCheck className="h-6 w-6" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{confirmedBookings.length}</p>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Active Bookings
+            </p>
+            <p className="mt-0.5 text-3xl font-extrabold text-slate-900">{confirmedBookings.length}</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase text-slate-500">
-            <Ticket className="h-4 w-4 text-indigo-600" />
-            Total Confirmed Tickets
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 shrink-0">
+            <Ticket className="h-6 w-6" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{totalTickets}</p>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Total Confirmed Tickets
+            </p>
+            <p className="mt-0.5 text-3xl font-extrabold text-slate-900">{totalTickets}</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-medium uppercase text-slate-500">
-            <UserIcon className="h-4 w-4 text-indigo-600" />
-            Total Spent
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 shrink-0">
+            <UserIcon className="h-6 w-6" />
           </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{formatCurrency(totalSpent)}</p>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Total Spent
+            </p>
+            <p className="mt-0.5 text-3xl font-extrabold text-slate-900">{formatCurrency(totalSpent)}</p>
+          </div>
         </div>
       </div>
 

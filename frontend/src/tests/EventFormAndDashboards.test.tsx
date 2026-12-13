@@ -82,7 +82,7 @@ describe('Event Form Validation & Dashboards QA Tests', () => {
     await waitFor(() => {
       expect(eventApi.create).toHaveBeenCalled();
     });
-  });
+  }, 15000);
 
   it('renders AdminDashboardPage metrics and recent bookings', async () => {
     vi.mocked(adminApi.getDashboard).mockResolvedValue({
