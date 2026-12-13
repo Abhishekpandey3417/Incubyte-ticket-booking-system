@@ -20,7 +20,12 @@ function parseAllowedOrigins(rawOrigin: string): string[] {
       if (origin.startsWith('http://') || origin.startsWith('https://')) {
         return origin.replace(/\/+$/, '');
       }
-      return `https://${origin.replace(/\/+$/, '')}`;
+      const cleanHost = origin.replace(/\/+$/, '').split(':')[0];
+      const fullHost =
+        cleanHost !== 'localhost' && !cleanHost.includes('.')
+          ? `${cleanHost}.onrender.com`
+          : origin.replace(/\/+$/, '');
+      return `https://${fullHost}`;
     });
 }
 

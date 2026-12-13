@@ -8,11 +8,13 @@ function resolveApiBaseUrl(raw?: string): string {
   if (!trimmed) {
     return 'http://localhost:5000/api';
   }
-  const withProtocol =
-    trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')
-      ? trimmed
-      : `https://${trimmed}`;
-  return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+    return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+  }
+  const hostOnly = trimmed.split(':')[0];
+  const fullHost =
+    hostOnly !== 'localhost' && !hostOnly.includes('.') ? `${hostOnly}.onrender.com` : trimmed;
+  return `https://${fullHost}/api`;
 }
 
 const baseURL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
