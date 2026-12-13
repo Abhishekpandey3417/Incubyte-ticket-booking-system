@@ -183,6 +183,18 @@ docker compose -f docker-compose.prod.yml up -d --build
 ```
 The frontend and proxied API (`/api/*`) will be served together at `http://localhost:8088` (configurable via `FRONTEND_PORT` in `.env`).
 
+### Free Cloud Deployment (Render Blueprint)
+This repository includes [`render.yaml`](render.yaml) to deploy all three components on Render's free tier:
+1. Push this repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com), click **New → Blueprint** and connect your GitHub repository.
+3. Render automatically provisions:
+   - **`eventpass-db`** (Free PostgreSQL)
+   - **`eventpass-backend`** (Free Node.js Web Service running `npx prisma migrate deploy && npm start`, with auto-generated `JWT_SECRET` and wired `DATABASE_URL` / `CORS_ORIGIN`)
+   - **`eventpass-frontend`** (Free Static Site with SPA `/* -> /index.html` rewrite and wired `VITE_API_BASE_URL`)
+4. Optionally enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` when prompted by the Blueprint to auto-provision your initial `ADMIN` account on startup.
+
+*(An optional [`frontend/vercel.json`](frontend/vercel.json) SPA rewrite config is also included if deploying the frontend separately on Vercel.)*
+
 ---
 
 ## 12. Testing Instructions
@@ -208,9 +220,9 @@ npm run test:coverage     # Run frontend tests with V8 coverage
 
 Full details are documented in [`docs/test-report.md`](docs/test-report.md).
 
-- **Backend (Unit + Supertest API + Live PostgreSQL Integration Suites)**: **22 files passed, 76/76 tests passed, 0 failed** | Coverage (unit + API suites): **94.86%** statements/lines, **87.77%** branches, **100%** functions.
+- **Backend (Unit + Supertest API + Live PostgreSQL Integration Suites)**: **23 files passed, 79/79 tests passed, 0 failed** | Coverage (unit + API suites): **94.86%** statements/lines, **87.77%** branches, **100%** functions.
 - **Frontend (Vitest + React Testing Library)**: **7 files passed, 16/16 tests passed, 0 failed** | Coverage: **84.51%** statements/lines (**89.55%** across `src/pages/*`).
-- **Combined Executed**: **29 files passed, 92/92 tests passed, 0 failed**.
+- **Combined Executed**: **30 files passed, 95/95 tests passed, 0 failed**.
 
 ---
 

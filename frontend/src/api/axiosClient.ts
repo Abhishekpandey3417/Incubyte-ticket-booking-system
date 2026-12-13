@@ -3,7 +3,19 @@ import axios from 'axios';
 export const TOKEN_STORAGE_KEY = 'eventpass_token';
 export const USER_STORAGE_KEY = 'eventpass_user';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+function resolveApiBaseUrl(raw?: string): string {
+  const trimmed = (raw ?? '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return 'http://localhost:5000/api';
+  }
+  const withProtocol =
+    trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')
+      ? trimmed
+      : `https://${trimmed}`;
+  return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
+}
+
+const baseURL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const axiosClient = axios.create({
   baseURL,

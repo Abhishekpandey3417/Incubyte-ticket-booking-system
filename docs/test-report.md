@@ -4,9 +4,9 @@
 
 | Suite | Test Files | Total Executed | Passed | Failed | Coverage (Stmts / Lines) |
 |---|---:|---:|---:|---:|---|
-| **Backend (Unit + API + Live PostgreSQL)** | 22 | 76 | 76 | 0 | **94.86%** (Branches 87.77%, Functions 100%, measured on unit + API suites) |
+| **Backend (Unit + API + Live PostgreSQL)** | 23 | 79 | 79 | 0 | **94.86%** (Branches 87.77%, Functions 100%, measured on unit + API suites) |
 | **Frontend (Vitest + RTL)** | 7 | 16 | 16 | 0 | **84.51%** (Pages 89.55%, Branches 70.91%, Functions 76.66%) |
-| **Combined Executed** | **29** | **92** | **92** | **0** | — |
+| **Combined Executed** | **30** | **95** | **95** | **0** | — |
 
 > **PostgreSQL & API Execution Scope**: All 22 backend test files (`76` tests) executed and passed, including live PostgreSQL integration suites (`database.integration.test.ts` verifying `CHECK` constraints, unique indexes, `Decimal(10, 2)` precision, and `ON DELETE RESTRICT`; and `booking-pg.integration.test.ts` verifying concurrent `SELECT ... FOR UPDATE` row locking against PostgreSQL 16). Backend HTTP API suites use `inMemoryDb.ts` (serialized ACID `$transaction` rollback and `FOR UPDATE` emulation).
 

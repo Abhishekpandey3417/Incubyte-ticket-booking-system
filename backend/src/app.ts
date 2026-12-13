@@ -11,17 +11,31 @@ export interface AppDependencies {
   prisma?: PrismaClient;
 }
 
+function parseAllowedOrigins(rawOrigin: string): string[] {
+  return rawOrigin
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((origin) => {
+      if (origin.startsWith('http://') || origin.startsWith('https://')) {
+        return origin.replace(/\/+$/, '');
+      }
+      return `https://${origin.replace(/\/+$/, '')}`;
+    });
+}
+
 /**
  * Builds and configures the Express application with injected dependencies.
  */
 export function createApp(deps: AppDependencies = {}): Express {
   const prismaClient = deps.prisma ?? defaultPrisma;
   const app = express();
+  const allowedOrigins = parseAllowedOrigins(env.corsOrigin);
 
   app.use(helmet());
   app.use(
     cors({
-      origin: env.corsOrigin,
+      origin: allowedOrigins.length <= 1 ? allowedOrigins[0] ?? true : allowedOrigins,
       credentials: true
     })
   );
